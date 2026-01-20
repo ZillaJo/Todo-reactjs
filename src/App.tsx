@@ -1,6 +1,7 @@
 // import type { on } from "events";
 import { useEffect, useState } from "react";
 import TodoItem from "./TodoItem";
+import { Construction } from "lucide-react";
 
 type Priority = "Urgente" | "Moyenne" | "Basse";
 
@@ -46,11 +47,41 @@ function App() {
     filteredTodos = todos.filter((todo) => todo.priority === filter);
   }
 
-  const urgentCount = todos.filter((todo) => todo.priority === "Urgente").length;
-  const mediumCount = todos.filter((todo) => todo.priority === "Moyenne").length;
+  const urgentCount = todos.filter(
+    (todo) => todo.priority === "Urgente",
+  ).length;
+  const mediumCount = todos.filter(
+    (todo) => todo.priority === "Moyenne",
+  ).length;
   const lowCount = todos.filter((todo) => todo.priority === "Basse").length;
   const totalCount = todos.length;
 
+  function deleteTodo(id: number) {
+    const newTodos = todos.filter((todo) => todo.id !== id);
+    setTodos(newTodos);
+  }
+
+  const [selectedTodos, setSelectedTodos] = useState<Set<number>>(new Set());
+
+  function toggleSelectTodo(id: number) {
+    const newSelected = new Set(selectedTodos);
+    if (newSelected.has(id)) {
+      newSelected.delete(id);
+    } else {
+      newSelected.add(id);
+    }
+    setSelectedTodos(newSelected);
+  }
+  function finishSelected() {
+    const newTodos = todos.filter((todo) => {
+      if (selectedTodos.has(todo.id)) {
+        return false;
+      }
+      return true;  
+    });
+    setTodos(newTodos);
+    setSelectedTodos(new Set());
+  }
 
   return (
     <div className=" flex justify-center ">
@@ -77,42 +108,65 @@ function App() {
           </button>
         </div>
         <div className="space-y-2 flex-1 h-fit">
-          <div className="flex flex-wrap gap-4">
+          <div className="flex justify-between">
+            <div className="flex flex-wrap gap-4">
+              <button
+                className={`${filter === "Tous" ? "btn btn-primary" : ""} btn btn-soft`}
+                onClick={() => setFilter("Tous")}
+              >
+                Tous ({totalCount})
+              </button>
+              <button
+                className={`${filter === "Urgente" ? "btn btn-primary" : ""} btn btn-soft`}
+                onClick={() => setFilter("Urgente")}
+              >
+                Urgents ({urgentCount})
+              </button>
+              <button
+                className={`${filter === "Moyenne" ? "btn btn-primary" : ""} btn btn-soft`}
+                onClick={() => setFilter("Moyenne")}
+              >
+                Moyens ({mediumCount})
+              </button>
+              <button
+                className={`${filter === "Basse" ? "btn btn-primary" : ""} btn btn-soft`}
+                onClick={() => setFilter("Basse")}
+              >
+                Basse ({lowCount})
+              </button>
+            </div>
             <button
-              className={`${filter === "Tous" ? "btn btn-primary" : ""} btn btn-soft`}
-              onClick={() => setFilter("Tous")}
+              onClick={finishSelected}
+              className="btn btn-primary"
+              disabled={selectedTodos.size === 0}
             >
-              Tous ({totalCount})
-            </button>
-            <button
-              className={`${filter === "Urgente" ? "btn btn-primary" : ""} btn btn-soft`}
-              onClick={() => setFilter("Urgente")}
-            >
-              Urgents ({urgentCount})
-            </button>
-            <button
-              className={`${filter === "Moyenne" ? "btn btn-primary" : ""} btn btn-soft`}
-              onClick={() => setFilter("Moyenne")}
-            >
-              Moyens  ({mediumCount})
-            </button>
-            <button
-              className={`${filter === "Basse" ? "btn btn-primary" : ""} btn btn-soft`}
-              onClick={() => setFilter("Basse")}
-            >
-              Basse ({lowCount})
+              Finir la selection ({selectedTodos.size})
             </button>
           </div>
+
           {filteredTodos.length > 0 ? (
             <ul className="divide-y divide-primary/20">
               {filteredTodos.map((todo) => (
                 <li key={todo.id}>
-                  <TodoItem todo={todo} />
+                  <TodoItem
+                    todo={todo}
+                    isSelected={selectedTodos.has(todo.id)}
+                    onDelete={() => deleteTodo(todo.id)}
+                    onToggleSelect={() => toggleSelectTodo(todo.id)}
+                  />
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-center mt-4">Aucune tâche à afficher.</p>
+            <div>
+              <div>
+                <Construction
+                  strokeWidth={1}
+                  className="w-25 h-25 mx-auto text-primary"
+                />
+              </div>
+              <p className="text-center mt-4">Aucune tâche à afficher.</p>
+            </div>
           )}
         </div>
       </div>
